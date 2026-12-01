@@ -16,7 +16,8 @@
   document.documentElement.setAttribute('data-blocked', '1');
   document.addEventListener('DOMContentLoaded', function () {
     var d = document.createElement('div'); d.id = 'blocked';
-    d.textContent = 'Ошибка загрузки страницы.';
+    if (phone) d.textContent = 'Ошибка загрузки страницы.';
+    else d.innerHTML = '<div class="error-404"><strong>404</strong><span>Страница не найдена</span></div>';
     document.body.appendChild(d);
   });
 })();

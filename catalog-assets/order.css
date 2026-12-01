@@ -11,3 +11,6 @@
 .catalog-order-bar{display:none}
 @media(max-width:600px){.order-dialog{inset:auto 0 0;width:100%;max-height:90dvh;border-radius:14px 14px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));}.catalog-order-bar{display:block;position:fixed;z-index:19;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--rule)}.catalog-order-bar .order-trigger{width:100%;min-height:48px;border:0;border-radius:4px;background:#f5a83c;color:#1a1005;font-weight:700}.basket-float{bottom:82px!important}body{padding-bottom:80px}}
 .nav-order,.text-order{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer}.text-order{text-decoration:underline}.product-order{margin-top:12px;border:0;border-radius:var(--radius);padding:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;min-height:44px}.basket-checkout{border:0;cursor:pointer}
+/* Displayed only for blocked desktop visits; this does not change the HTTP status. */
+#blocked .error-404{display:flex;align-items:center;justify-content:center;gap:22px;color:#222;font:16px/1.5 system-ui,-apple-system,sans-serif}
+#blocked .error-404 strong{font-size:28px;line-height:1.5;padding-right:22px;border-right:1px solid #bbb}
