@@ -14,11 +14,10 @@ class Page(HTMLParser):
 files=[ROOT/'index.html', ROOT/'test.html', *(ROOT/'catalog').rglob('*.html'), *(ROOT/'test').rglob('*.html')]
 for file in files:
     page=Page(); page.feed(file.read_text(encoding='utf8'))
-    assert not any('tel:' in a.lower() for a in page.attrs), file
-    assert not any('095-95-99' in x or '74950959599' in x for x in page.attrs+page.text), file
+    assert any(a.lower() == 'tel:+74950959599' for a in page.attrs) or file.name == 'test.html' or file == ROOT/'index.html', file
     for link in page.links:
         path=urlsplit(link).path; target=ROOT/path.lstrip('/')
         if path.endswith('/'): target=target/'index.html'
         assert target.is_file(), (file,link)
         if file.is_relative_to(ROOT/'test/catalog'): assert path != '/' and not path.startswith('/catalog/'), (file,link)
-print(f'OK: {len(files)} main and test pages: no number or tel links in markup; local links resolve')
+print(f'OK: {len(files)} main and test pages: phone links and local links resolve')
