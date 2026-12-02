@@ -1,3 +1,5 @@
-/* Desktop access error styling. */
-#blocked .error-404{display:flex;align-items:center;justify-content:center;gap:22px;color:#222;font:16px/1.5 system-ui,-apple-system,sans-serif}
-#blocked .error-404 strong{font-size:28px;line-height:1.5;padding-right:22px;border-right:1px solid #bbb}
+/* Generic error screen for blocked desktop requests; HTTP response is unchanged. */
+#blocked.desktop-error{display:block;min-height:100vh;padding:8px;background:#fff;color:#000;text-align:center;font:16px/normal "Times New Roman",serif}
+#blocked .error-404 h1{margin:.67em 0;font:bold 2em/normal "Times New Roman",serif;letter-spacing:normal;text-transform:none}
+#blocked .error-404 hr{display:block;margin:.5em auto;border:0;border-top:1px inset #aaa}
+#blocked .error-404 p{margin:1em 0;font:16px/normal "Times New Roman",serif}

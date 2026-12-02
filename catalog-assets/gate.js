@@ -17,7 +17,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var d = document.createElement('div'); d.id = 'blocked';
     if (phone) d.textContent = 'Ошибка загрузки страницы.';
-    else d.innerHTML = '<div class="error-404"><strong>404</strong><span>Страница не найдена</span></div>';
+    else { d.className = 'desktop-error'; d.innerHTML = '<div class="error-404"><h1>404 Not Found</h1><hr><p>Страница не найдена</p></div>'; }
     document.body.appendChild(d);
   });
 })();
