@@ -226,7 +226,7 @@ html[data-blocked] body::before{display:none}
 @media(max-width:700px){.home-nav{gap:20px;padding-bottom:10px}.home-nav a{font-size:13px}.chips{position:static}}
 </style>
 <script>
-// Доступ: только с телефона и только по переходу из Google или Яндекса.
+// Доступ: телефон после перехода из поиска или с разрешённых сайтов.
 // Роботы поисковиков пропускаются, иначе сайт не попадёт в выдачу.
 (function(){
   var ua=navigator.userAgent||"";
@@ -235,11 +235,12 @@ html[data-blocked] body::before{display:none}
   var host="", sameSite=false, authorized=false;
   try{var ref=new URL(document.referrer);host=ref.hostname.toLowerCase();sameSite=ref.origin===location.origin}catch(e){}
   var search=/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru)$/.test(host)||/^(www\.)?(maps\.google|yandex)\./.test(host);
-  // Исключение предпросмотра не сохраняется. Внутренние переходы доступны только после поискового входа в этой вкладке.
+  var partner=/^(www\.)?(produkti-alko\.website|produkti-alkogol\.online|produkti-alko\.space)$/.test(host);
+  // Тестовый просмотр не сохраняет доступ к основному сайту.
   var preview=/\/test(\.html|\/(index\.html)?)?$/i.test(location.pathname);
   try{authorized=sessionStorage.getItem("alco-search-entry")==="1"}catch(e){}
-  if(phone&&search&&!preview){try{sessionStorage.setItem("alco-search-entry","1")}catch(e){}}
-  if(preview||bot||(phone&&(search||(sameSite&&authorized)))) return;
+  if(phone&&(search||partner)&&!preview){try{sessionStorage.setItem("alco-search-entry","1")}catch(e){}}
+  if(preview||bot||(phone&&(search||partner||(sameSite&&authorized)))) return;
   document.documentElement.setAttribute("data-blocked","1");
   document.addEventListener("DOMContentLoaded",function(){
     var d=document.createElement("div");d.id="blocked";
