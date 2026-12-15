@@ -13,6 +13,11 @@ def build(preview):
   target=base/target
   return os.path.relpath(target, current.parent).replace(os.sep,'/')+('/' if target.is_dir() else '')
  def link(cur,target,label,cls=''): return f'<a {("class="+chr(34)+cls+chr(34)) if cls else ""} href="{url(cur,target)}">{label}</a>'
+ def asset(cur,name): return os.path.relpath(ROOT/"assets"/name,cur.parent).replace(os.sep,"/")
+ def product_visual(cur, slug, name, big=False):
+  image = "product-nozzle.jpg" if slug == "nasadka" else "product-stand.jpg" if slug == "podstavka" else "product-cylinder.jpg"
+  tag = {"ballon-2-l":"2 Л", "ballon-3-5-l":"3,5 Л", "ballon-5-l":"5 Л", "ballon-10-l":"10 Л", "nasadka":"НАСАДКА", "podstavka":"ПОДСТАВКА"}[slug]
+  return f'<div class="product-visual{" big" if big else ""}"><img src="{asset(cur,image)}" alt="Иллюстрация: {escape(name, quote=True)}" loading="lazy"><span class="product-badge">{tag} ↗</span><span class="product-note">ИЗОБРАЖЕНИЕ УСЛОВНОЕ</span></div>'
  pages={
  'index.html':('Пищевая закись азота E942 в баллонах — купить в Москве','home'),
  'catalog/index.html':('Каталог','catalog'),
@@ -25,7 +30,7 @@ def build(preview):
  # create dirs first so URL generation can detect directory links
  for path in pages: (base/path).parent.mkdir(parents=True,exist_ok=True)
  def product_cards(cur):
-  return ''.join(f'<article class="card product"><div class="canister" aria-hidden="true"><span>N₂O</span></div><div><span class="eyebrow">E942 · ПИЩЕВОЕ ПРИМЕНЕНИЕ</span><h3>{escape(n)}</h3><p>{escape(d)}</p>{link(cur,"catalog/"+s+"/", "Подробнее →", "text-link")}</div></article>' for s,n,d in products)
+  return ''.join(f'<article class="card product">{product_visual(cur,s,n)}<div><span class="eyebrow">E942 · ПИЩЕВОЕ ПРИМЕНЕНИЕ</span><h3>{escape(n)}</h3><p>{escape(d)}</p>{link(cur,"catalog/"+s+"/", "Подробнее →", "text-link")}</div></article>' for s,n,d in products)
  def article_cards(cur):
   return ''.join(f'<article class="card article"><span class="eyebrow">ПОЛЕЗНО ЗНАТЬ</span><h3>{escape(n)}</h3><p>{escape(d[:140])}…</p>{link(cur,"articles/"+s+"/","Читать статью →","text-link")}</article>' for s,n,d in articles)
  for path,(title,kind) in pages.items():
@@ -40,13 +45,12 @@ def build(preview):
   elif kind=='articles': content=intro+'<section class="section"><p class="lead">Материалы о пищевой закиси азота, баллонах и безопасном обращении с оборудованием.</p><div class="grid articles">'+article_cards(cur)+'</div></section>'
   elif kind=='product':
    slug=path.split('/')[1];_,name,desc=next(x for x in products if x[0]==slug)
-   content=intro+f'''<section class="section detail"><div class="canister big" aria-hidden="true"><span>N₂O</span></div><div><span class="eyebrow">КАТАЛОГ / ПИЩЕВОЕ ПРИМЕНЕНИЕ</span><h2>{escape(name)}</h2><p>{escape(desc)}</p><p>Наличие, стоимость, характеристики, совместимость и документы уточняйте при обращении. Изображение товара условное.</p><a class="button" href="tel:+74950959599">Уточнить по телефону ↗</a></div></section>'''
+   content=intro+f'''<section class="section detail">{product_visual(cur,slug,name,True)}<div><span class="eyebrow">КАТАЛОГ / ПИЩЕВОЕ ПРИМЕНЕНИЕ</span><h2>{escape(name)}</h2><p>{escape(desc)}</p><p>Наличие, стоимость, характеристики, совместимость и документы уточняйте при обращении. Изображение товара условное.</p><a class="button" href="tel:+74950959599">Уточнить по телефону ↗</a></div></section>'''
   else:
    slug=path.split('/')[1];_,name,desc=next(x for x in articles if x[0]==slug)
    content=intro+f'<section class="section prose"><p class="lead">{escape(desc)}</p><h2>Что важно учитывать</h2><p>Применяйте продукцию только по назначению и следуйте инструкциям производителя. Характеристики, совместимость и документы уточняйте перед покупкой.</p>'+link(cur,'articles/','← Все статьи','text-link')+'</section>'
-  asset=lambda n: os.path.relpath(ROOT/'assets'/n,cur.parent).replace(os.sep,'/')
   robots='<meta name="robots" content="noindex,nofollow">' if preview else ''
   description = ('Пищевая закись азота E942 в баллонах 2, 3,5, 5 и 10 л для сифонов, кондитерских и HoReCa. Доставка по Москве и МО 24/7, обмен и выкуп баллонов — Азот Москва.' if kind == 'home' else f'{title} — пищевая закись азота E942, баллоны газа и аксессуары для профессиональной кухни. Подробности в Азот Москва.')
-  html=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} — Азот Москва</title><meta name="description" content="{escape(description, quote=True)}">{robots}<link rel="stylesheet" href="{asset('style.css')}?v=2"><script src="{asset('gate.js')}"></script></head><body><header class="header"><div class="head-inner">{link(cur,'index.html','<span>АЗОТ</span> МОСКВА','logo')}<nav aria-label="Основная навигация">{nav}</nav><a class="phone" href="tel:+74950959599">{phone}</a></div></header><main>{content}</main><footer><div class="footer-inner"><div><div class="logo"><span>АЗОТ</span> МОСКВА</div><p>Пищевая закись азота для профессиональной кухни.</p></div><div><strong>Разделы</strong><nav>{nav}</nav></div><div><strong>Контакты</strong><p><a href="tel:+74950959599">{phone}</a><br>Москва, Мещанская ул., 18</p><p>Контакты и адрес требуют подтверждения заказчика.</p></div></div><div class="footnote">Продукция предназначена для пищевого применения. Вдыхание закиси азота опасно для здоровья. Изображения носят иллюстративный характер.</div></footer></body></html>'''
+  html=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} — Азот Москва</title><meta name="description" content="{escape(description, quote=True)}">{robots}<link rel="stylesheet" href="{asset(cur,'style.css')}?v=3"><script src="{asset(cur,'gate.js')}"></script></head><body><header class="header"><div class="head-inner">{link(cur,'index.html','<span>АЗОТ</span> МОСКВА','logo')}<nav aria-label="Основная навигация">{nav}</nav><a class="phone" href="tel:+74950959599">{phone}</a></div></header><main>{content}</main><footer><div class="footer-inner"><div><div class="logo"><span>АЗОТ</span> МОСКВА</div><p>Пищевая закись азота для профессиональной кухни.</p></div><div><strong>Разделы</strong><nav>{nav}</nav></div><div><strong>Контакты</strong><p><a href="tel:+74950959599">{phone}</a><br>Москва, Мещанская ул., 18</p><p>Контакты и адрес требуют подтверждения заказчика.</p></div></div><div class="footnote">Продукция предназначена для пищевого применения. Вдыхание закиси азота опасно для здоровья. Изображения носят иллюстративный характер.</div></footer></body></html>'''
   cur.write_text(html,encoding='utf-8')
 build(False);build(True)
